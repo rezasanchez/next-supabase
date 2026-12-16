@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    domains: ["st5.depositphotos.com", "www.abakingjourney.com"],
+  },
 };
 
 export default nextConfig;
