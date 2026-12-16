@@ -113,6 +113,33 @@ const AdminPage = () => {
     }
   };
 
+  const handleEditMenu = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    const newData = Object.fromEntries(formData);
+
+    try {
+      const { error } = await supabase
+        .from("menus")
+        .update(newData)
+        .eq("id", selectedMenu?.menu.id);
+
+      if (error) console.log("Error : ", error);
+      else {
+        setMenus((prev) =>
+          prev.map((menu) =>
+            menu.id === selectedMenu?.menu.id ? { ...menu, ...newData } : menu,
+          ),
+        );
+        toast("Menu edit successfully");
+        setSelectedMenu(null);
+      }
+    } catch (error) {
+      console.log("Error : ", error);
+    }
+  };
+
   return (
     <div className="container mx-auto py-8">
       <div className="mb-4 w-full flex justify-between">
@@ -186,7 +213,11 @@ const AdminPage = () => {
               </div>
               <DialogFooter>
                 <DialogClose>
-                  <Button variant="secondary" className="cursor-pointer">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="cursor-pointer"
+                  >
                     Cancel
                   </Button>
                 </DialogClose>
@@ -239,7 +270,13 @@ const AdminPage = () => {
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                          <DropdownMenuItem>Update</DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() =>
+                              setSelectedMenu({ menu, action: "edit" })
+                            }
+                          >
+                            Edit
+                          </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() =>
                               setSelectedMenu({ menu, action: "delete" })
@@ -287,6 +324,100 @@ const AdminPage = () => {
               Delete
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={selectedMenu !== null && selectedMenu.action === "edit"}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedMenu(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={handleEditMenu} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Edit Menu</DialogTitle>
+              <DialogDescription>Make changes to your menu.</DialogDescription>
+            </DialogHeader>
+            <div className="grid w-full gap-4">
+              <div className="grid w-full gap-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  placeholder="Insert name"
+                  required
+                  defaultValue={selectedMenu?.menu.name}
+                />
+              </div>
+              <div className="grid w-full gap-1.5">
+                <Label htmlFor="price">Price</Label>
+                <Input
+                  id="price"
+                  name="price"
+                  placeholder="Insert Price"
+                  required
+                  defaultValue={selectedMenu?.menu.price}
+                />
+              </div>
+              <div className="grid w-full gap-1.5">
+                <Label htmlFor="image">Image</Label>
+                <Input
+                  id="image"
+                  name="image"
+                  placeholder="Insert Image"
+                  required
+                  defaultValue={selectedMenu?.menu.image}
+                />
+              </div>
+              <div className="grid w-full gap-1.5">
+                <Label htmlFor="category">Category</Label>
+                <Select
+                  name="category"
+                  defaultValue={selectedMenu?.menu.category}
+                  required
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Category</SelectLabel>
+                      <SelectItem value="Coffe">Coffe</SelectItem>
+                      <SelectItem value="Non Coffe">Non Coffe</SelectItem>
+                      <SelectItem value="Pastries">Pastries</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid w-full gap-1.5">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  placeholder="Insert Description"
+                  required
+                  className="resize-none h-32"
+                  defaultValue={selectedMenu?.menu.description}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <DialogClose>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="cursor-pointer"
+                >
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button type="submit" className="cursor-pointer">
+                Edit
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
