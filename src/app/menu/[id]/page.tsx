@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import supabase from "@/lib/db";
 import { IMenu } from "@/types/menu";
 import Image from "next/image";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -55,6 +56,13 @@ const DetailMenu = () => {
             </div>
           </div>
         )}
+      </div>
+      <div className="mt-10">
+        <Link href={"/"}>
+          <Button className="text-lg py-6" size="lg">
+            Back To Menus
+          </Button>
+        </Link>
       </div>
     </div>
   );
